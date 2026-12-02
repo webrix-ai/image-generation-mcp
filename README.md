@@ -4,7 +4,7 @@ A Model Context Protocol (MCP) server that provides AI-powered image generation 
 
 ## Overview
 
-This MCP server enables AI assistants to generate images from text prompts. It leverages Google's Gemini models to create images and returns both a hosted URL and base64-encoded data by default — the URL for chaining into subsequent generation calls, and the base64 for local decoding and presentation in chat.
+This MCP server enables AI assistants to generate images from text prompts, optionally guided by reference images. It leverages Google's Gemini models to create images and returns both a hosted URL and base64-encoded data by default — the URL for chaining into subsequent generation calls, and the base64 for local decoding and presentation in chat.
 
 ## Features
 
@@ -104,6 +104,7 @@ Generates an image from a text prompt.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `prompt` | string | Yes | The text prompt describing the image to generate |
+| `images` | string[] | No | Reference images sent with the prompt. Each entry is an http(s) URL or a base64 data URI (`data:<mimeType>;base64,<data>`) |
 | `imageSize` | enum | No | Resolution: `"512"`, `"1K"` (default), `"2K"`, `"4K"`. `"512"` requires Flash model; `"4K"` requires Pro model |
 | `aspectRatio` | enum | No | Aspect ratio: `"1:1"` (default), `"1:4"`, `"1:8"`, `"2:3"`, `"3:2"`, `"3:4"`, `"4:1"`, `"4:3"`, `"4:5"`, `"5:4"`, `"8:1"`, `"9:16"`, `"16:9"`, `"21:9"` |
 | `temperature` | number | No | Creative variation, `0.0`–`2.0` |
@@ -141,6 +142,21 @@ Generates an image from a text prompt.
     "aspectRatio": "16:9",
     "temperature": 0.8,
     "outputType": "both"
+  }
+}
+```
+
+**Example — editing with reference images:**
+
+```json
+{
+  "tool": "generate-image",
+  "arguments": {
+    "prompt": "Put the cat from the first image into the living room from the second image",
+    "images": [
+      "https://example.com/cat.png",
+      "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+    ]
   }
 }
 ```
@@ -184,7 +200,7 @@ Generates an image from a text prompt.
 }
 ```
 
-> **Note for AI assistants:** The tool description instructs Claude to always decode the base64 from disk and use `present_files` to show the image in chat — never loading raw base64 into context. The URL should be used for subsequent image generation calls as `file_data` input.
+> **Note for AI assistants:** The tool description instructs Claude to always decode the base64 from disk and use `present_files` to show the image in chat — never loading raw base64 into context. To edit or build on a generated image, pass its URL in `images` on the next call.
 
 ### Integration with AI Assistants
 
